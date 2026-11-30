@@ -4,7 +4,7 @@
 
 La interfaz React consulta el catálogo, categorías, editoriales y datos de checkout a través de la API REST del backend Spring Boot. `catalogoService.js` convierte los DTO del backend al modelo que presentan las páginas; las operaciones HTTP pasan por `apiClient.js`, que centraliza la URL, JSON, errores y `Authorization: Bearer`.
 
-En desarrollo, la API usa `http://localhost:8080/api/v1`. En Render, el blueprint del frontend define `VITE_API_URL=https://bookhub-backend-1-kacu.onrender.com/api/v1`; el backend limita CORS al origen `https://bookhub-react.onrender.com`. Si Render asigna otro dominio o se agrega un dominio propio, actualiza ambas variables para que coincidan antes de volver a desplegar: `VITE_API_URL` debe terminar en `/api/v1` y `CORS_ORIGINS` debe ser solo el origen (sin ruta).
+En desarrollo, la API usa `http://localhost:8080/api/v1`. `.env.production` y los blueprints fijan `VITE_API_URL=https://bookhub-backend-1-kacu.onrender.com/api/v1`; el backend permite el origen del sitio activo `https://book-hub-react.vercel.app` y el dominio Render esperado `https://bookhub-react.onrender.com`. Si se cambia el dominio, actualiza `CORS_ORIGINS` y vuelve a desplegar el backend.
 
 ## Base de datos
 
