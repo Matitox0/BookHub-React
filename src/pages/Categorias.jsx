@@ -1,21 +1,18 @@
 import { useState } from 'react';
 import MainLayout from '../components/templates/MainLayout';
 import BookGrid from '../components/organisms/BookGrid';
-import { dataService } from '../service/dataService';
-import { aplicarOferta } from '../service/ofertaService';
 
-export default function Categorias({ libros, alAgregarAlCarrito, usuarioLogueado }) {
-  const [categorias] = useState(() => dataService.obtenerCategorias());
-  const [ofertas] = useState(() => dataService.obtenerOfertas());
+export default function Categorias({ libros, categorias = [], alAgregarAlCarrito, usuarioLogueado }) {
   const [seleccionada, setSeleccionada] = useState('');
 
-  const librosConOferta = libros.map((libro) => aplicarOferta(libro, ofertas));
+  // El backend ya entrega precioFinal y descuento calculados.
+  const librosConOferta = libros;
   const librosFiltrados = seleccionada
-    ? librosConOferta.filter((libro) => libro.categoria === seleccionada)
+    ? librosConOferta.filter((libro) => (libro.categorias || []).includes(seleccionada))
     : librosConOferta;
 
   const contarLibros = (categoria) =>
-    libros.filter((libro) => libro.categoria === categoria).length;
+    libros.filter((libro) => (libro.categorias || []).includes(categoria)).length;
 
   return (
     <MainLayout usuarioLogueado={usuarioLogueado}>
@@ -32,12 +29,12 @@ export default function Categorias({ libros, alAgregarAlCarrito, usuarioLogueado
           </button>
           {categorias.map((categoria) => (
             <button
-              key={categoria}
+              key={categoria.id}
               type="button"
-              className={`btn ${seleccionada === categoria ? 'btn-primary' : 'btn-outline-primary'}`}
-              onClick={() => setSeleccionada(categoria)}
+              className={`btn ${seleccionada === categoria.nombre ? 'btn-primary' : 'btn-outline-primary'}`}
+              onClick={() => setSeleccionada(categoria.nombre)}
             >
-              {categoria} ({contarLibros(categoria)})
+              {categoria.nombre} ({contarLibros(categoria.nombre)})
             </button>
           ))}
         </div>

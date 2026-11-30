@@ -1,12 +1,10 @@
-import { useState } from 'react';
 import MainLayout from '../components/templates/MainLayout';
 import BookGrid from '../components/organisms/BookGrid';
-import { dataService } from '../service/dataService';
-import { librosEnOferta } from '../service/ofertaService';
 
 export default function Ofertas({ libros, alAgregarAlCarrito, usuarioLogueado }) {
-  const [ofertas] = useState(() => dataService.obtenerOfertas());
-  const librosOferta = librosEnOferta(libros, ofertas);
+  // Una oferta es un libro con descuento mayor que cero. El backend ya
+  // devuelve precioFinal y descuento.
+  const librosOferta = libros.filter((libro) => Number(libro.descuento) > 0);
 
   return (
     <MainLayout usuarioLogueado={usuarioLogueado}>

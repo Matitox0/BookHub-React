@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Home from './pages/Home';
 import Categorias from './pages/Categorias';
@@ -15,22 +15,71 @@ import AdminCategories from './pages/admin/AdminCategories';
 import AdminOffers from './pages/admin/AdminOffers';
 import AdminOrders from './pages/admin/AdminOrders';
 import { dataService } from './service/dataService';
+import { listarCategorias, listarLibros } from './service/catalogoService';
+import { obtenerSesion, validarSesion } from './service/authService';
 
 export default function App() {
-  // Persistencia de inventario (catálogo completo desde dataService)
-  const [libros, setLibros] = useState(() => dataService.obtenerLibros());
+  // Catálogo real servido por el backend Spring Boot.
+  const [libros, setLibros] = useState([]);
+  const [categorias, setCategorias] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [errorCatalogo, setErrorCatalogo] = useState('');
 
   // Persistencia de carrito
   const [carrito, setCarrito] = useState(() => dataService.obtenerCarrito());
 
-  // Persistencia de sesión
-  const [usuarioLogueado, setUsuarioLogueado] = useState(() => {
-    return localStorage.getItem('sesionActivaBookHub') || null;
-  });
+  // Persistencia de sesión: se restaura desde localStorage y luego se
+  // revalida contra el backend para refrescar el token y el rol.
+  const [usuarioLogueado, setUsuarioLogueado] = useState(() => obtenerSesion());
+
+  const recargarCatalogo = useCallback(async () => {
+    try {
+      const [librosApi, categoriasApi] = await Promise.all([
+        listarLibros(),
+        listarCategorias()
+      ]);
+      setLibros(librosApi);
+      setCategorias(categoriasApi);
+      setErrorCatalogo('');
+    } catch (error) {
+      setErrorCatalogo(
+        error?.message || 'No se pudo conectar con el backend. Revisa que esté en línea.'
+      );
+    } finally {
+      setCargando(false);
+    }
+  }, []);
 
   useEffect(() => {
-    dataService.guardarLibros(libros);
-  }, [libros]);
+    let activo = true;
+    Promise.resolve().then(() => {
+      if (activo) recargarCatalogo();
+    });
+
+    return () => {
+      activo = false;
+    };
+  }, [recargarCatalogo]);
+
+  useEffect(() => {
+    let activo = true;
+
+    if (usuarioLogueado) {
+      validarSesion().then((usuario) => {
+        if (activo && usuario) {
+          setUsuarioLogueado(usuario);
+        } else if (activo && !usuario) {
+          setUsuarioLogueado(null);
+        }
+      });
+    }
+
+    return () => {
+      activo = false;
+    };
+    // Solo se ejecuta al montar la aplicación.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     dataService.guardarCarrito(carrito);
@@ -38,7 +87,12 @@ export default function App() {
 
   const alAgregarAlCarrito = (libro, cantidad) => {
     if (isNaN(cantidad) || cantidad < 1) {
-      alert("Por favor, selecciona una cantidad válida.");
+      alert('Por favor, selecciona una cantidad válida.');
+      return;
+    }
+
+    if (libro.stock !== undefined && cantidad > libro.stock) {
+      alert(`Solo quedan ${libro.stock} unidades de "${libro.titulo}".`);
       return;
     }
 
@@ -61,6 +115,27 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      {cargando && (
+        <div className="alert alert-info m-3 mb-0" role="status">
+          Cargando catálogo desde el backend...
+        </div>
+      )}
+      {errorCatalogo && (
+        <div className="alert alert-danger m-3 mb-0 d-flex justify-content-between align-items-center gap-2">
+          <span>{errorCatalogo}</span>
+          <button
+            type="button"
+            className="btn btn-sm btn-outline-danger"
+            onClick={() => {
+              setCargando(true);
+              recargarCatalogo();
+            }}
+          >
+            Reintentar
+          </button>
+        </div>
+      )}
+
       <Routes>
         <Route
           path="/"
@@ -77,6 +152,7 @@ export default function App() {
           element={
             <Categorias
               libros={libros}
+              categorias={categorias}
               alAgregarAlCarrito={alAgregarAlCarrito}
               usuarioLogueado={usuarioLogueado}
             />
@@ -125,7 +201,8 @@ export default function App() {
           element={
             <Admin
               libros={libros}
-              setLibros={setLibros}
+              categorias={categorias}
+              recargarCatalogo={recargarCatalogo}
               usuarioLogueado={usuarioLogueado}
             />
           }

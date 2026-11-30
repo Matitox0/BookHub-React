@@ -2,84 +2,81 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
 import FormField from '../components/molecules/FormField';
-import { credencialesAdminValidas, esAdmin } from '../service/authService';
-import { REGIONES_CHILE, obtenerComunas } from '../data/regionesChile';
+import {
+  cerrarSesion as cerrarSesionServicio,
+  esAdmin,
+  iniciarSesion,
+  registrarUsuario
+} from '../service/authService';
 
 export default function Login({ usuarioLogueado, setUsuarioLogueado }) {
   const [modo, setModo] = useState('login'); // 'login' | 'registro'
-  const [perfilGuardado, setPerfilGuardado] = useState(() => {
-    const perfil = localStorage.getItem('perfilBookHub');
-    return perfil ? JSON.parse(perfil) : null;
-  });
 
   // Campos de formulario
   const [nombre, setNombre] = useState('');
   const [email, setEmail] = useState('');
   const [genero, setGenero] = useState('');
-  const [region, setRegion] = useState('');
-  const [comuna, setComuna] = useState('');
   const [clave, setClave] = useState('');
+  const [enviando, setEnviando] = useState(false);
 
-  // Al cambiar la region se limpia la comuna, porque cada region tiene las suyas.
-  const manejarCambioRegion = (e) => {
-    setRegion(e.target.value);
-    setComuna('');
+  const manejarLogin = async (e) => {
+    e.preventDefault();
+    setEnviando(true);
+
+    try {
+      const usuario = await iniciarSesion(email.trim(), clave);
+      setUsuarioLogueado(usuario);
+      alert(`¡Bienvenido de nuevo, ${usuario.nombre}!`);
+      setClave('');
+    } catch (error) {
+      alert(error?.message || 'No se pudo iniciar sesión. Revisa tus datos.');
+    } finally {
+      setEnviando(false);
+    }
   };
 
-  // Punto 3: Método para iniciar sesión
-  const manejarLogin = (e) => {
+  const manejarRegistro = async (e) => {
     e.preventDefault();
 
-    // Acceso del administrador (credenciales fijas, sin backend)
-    if (credencialesAdminValidas(email, clave)) {
-      localStorage.setItem('sesionActivaBookHub', email);
-      setUsuarioLogueado(email);
-      alert('¡Bienvenido, administrador!\nYa puedes gestionar el inventario.');
-      return;
-    }
-
-    if (!perfilGuardado) {
-      alert('No existe una cuenta con ese correo. Regístrate primero.');
-      return;
-    }
-
-    if (perfilGuardado.email !== email || perfilGuardado.clave !== clave) {
-      alert('Correo o contraseña incorrectos.');
-      return;
-    }
-
-    localStorage.setItem('sesionActivaBookHub', email);
-    setUsuarioLogueado(email);
-    alert('¡Bienvenido de nuevo!\nHas iniciado sesión correctamente con el correo: ' + email);
-  };
-
-  // Punto 2: Método para crear cuenta
-  const manejarRegistro = (e) => {
-    e.preventDefault();
     if (clave.length < 6) {
       alert('La contraseña debe tener al menos 6 caracteres.');
       return;
     }
-    if (!region || !comuna) {
-      alert('Selecciona tu región y comuna.');
-      return;
+
+    setEnviando(true);
+    try {
+      const usuario = await registrarUsuario({
+        nombre: nombre.trim(),
+        email: email.trim(),
+        clave,
+        generoFavorito: genero.trim()
+      });
+      setUsuarioLogueado(usuario);
+      alert(`¡Cuenta creada con éxito! Bienvenido a BookHub, ${usuario.nombre}.`);
+      setClave('');
+      setModo('login');
+    } catch (error) {
+      alert(error?.message || 'No se pudo crear la cuenta.');
+    } finally {
+      setEnviando(false);
     }
-    const nuevoPerfil = { nombre, email, genero, region, comuna, clave };
-    localStorage.setItem('perfilBookHub', JSON.stringify(nuevoPerfil));
-    setPerfilGuardado(nuevoPerfil);
-    alert(
-      `¡Cuenta creada con éxito!\n\nBienvenido a BookHub, ${nombre}.\nHemos guardado tus gustos sobre: ${genero}\nRegión: ${region}\nComuna: ${comuna}`
-    );
-    setClave('');
-    setModo('login');
   };
 
-  // Punto 6: Método para cerrar sesión perfil
-  const cerrarSesion = () => {
-    localStorage.removeItem('sesionActivaBookHub');
+  const manejarCerrarSesion = () => {
+    cerrarSesionServicio();
     setUsuarioLogueado(null);
     alert('Sesión cerrada correctamente.');
   };
+
+  const esSesionObjeto = usuarioLogueado && typeof usuarioLogueado === 'object';
+  const nombrePerfil = esSesionObjeto
+    ? usuarioLogueado.nombre
+    : (esAdmin(usuarioLogueado) ? 'Administrador' : 'Usuario');
+  const emailPerfil = esSesionObjeto ? usuarioLogueado.email : usuarioLogueado;
+  const rolPerfil = esAdmin(usuarioLogueado)
+    ? 'Administrador'
+    : (esSesionObjeto && usuarioLogueado.rol === 'vendedor' ? 'Vendedor' : 'Cliente');
+  const generoPerfil = esSesionObjeto ? usuarioLogueado.generoFavorito : '';
 
   return (
     <MainLayout usuarioLogueado={usuarioLogueado}>
@@ -90,16 +87,27 @@ export default function Login({ usuarioLogueado, setUsuarioLogueado }) {
             {usuarioLogueado ? (
               <div id="datosPerfil" className="card p-4 shadow-sm">
                 <h2>Mi Perfil</h2>
-                <p><strong>Rol:</strong> <span id="perfilRol">{esAdmin(usuarioLogueado) ? 'Administrador' : 'Cliente'}</span></p>
-                <p><strong>Nombre:</strong> <span id="perfilNombre">{perfilGuardado?.nombre || (esAdmin(usuarioLogueado) ? 'Administrador' : 'Usuario')}</span></p>
-                <p><strong>Email:</strong> <span id="perfilEmail">{usuarioLogueado}</span></p>
-                <p><strong>Gusto Literario:</strong> <span id="perfilGenero">{perfilGuardado?.genero || 'No especificado'}</span></p>
-                <p><strong>Región:</strong> <span id="perfilRegion">{perfilGuardado?.region || 'No especificada'}</span></p>
-                <p><strong>Comuna:</strong> <span id="perfilComuna">{perfilGuardado?.comuna || 'No especificada'}</span></p>
+                <p><strong>Rol:</strong> <span id="perfilRol">{rolPerfil}</span></p>
+                <p><strong>Nombre:</strong> <span id="perfilNombre">{nombrePerfil}</span></p>
+                <p><strong>Email:</strong> <span id="perfilEmail">{emailPerfil}</span></p>
+                <p>
+                  <strong>Gusto Literario:</strong>{' '}
+                  <span id="perfilGenero">{generoPerfil || 'No especificado'}</span>
+                </p>
+                <p className="text-muted small mb-0">
+                  La sesión se guarda con un token JWT y se renueva automáticamente
+                  al recargar la página.
+                </p>
                 {esAdmin(usuarioLogueado) && (
-                  <Link to="/admin" className="btn btn-primary mt-2">Ir al panel de administración</Link>
+                  <Link to="/admin" className="btn btn-primary mt-3">
+                    Ir al panel de administración
+                  </Link>
                 )}
-                <button id="cerrarSesion" className="btn btn-danger mt-3" onClick={cerrarSesion}>
+                <button
+                  id="cerrarSesion"
+                  className="btn btn-danger mt-3"
+                  onClick={manejarCerrarSesion}
+                >
                   Cerrar Sesión
                 </button>
               </div>
@@ -125,7 +133,9 @@ export default function Login({ usuarioLogueado, setUsuarioLogueado }) {
                       onChange={(e) => setClave(e.target.value)}
                       required
                     />
-                    <button type="submit" className="btn btn-primary w-100">Iniciar Sesión</button>
+                    <button type="submit" className="btn btn-primary w-100" disabled={enviando}>
+                      {enviando ? 'Ingresando...' : 'Iniciar Sesión'}
+                    </button>
                     <p className="mt-3 mb-0">
                       ¿No tienes cuenta?{' '}
                       <button type="button" className="btn btn-link p-0" onClick={() => setModo('registro')}>
@@ -145,7 +155,7 @@ export default function Login({ usuarioLogueado, setUsuarioLogueado }) {
                     />
                     <FormField
                       label="Correo Electrónico:"
-                      id="email"
+                      id="emailRegistro"
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
@@ -156,45 +166,7 @@ export default function Login({ usuarioLogueado, setUsuarioLogueado }) {
                       id="libro"
                       value={genero}
                       onChange={(e) => setGenero(e.target.value)}
-                      required
                     />
-                    <div className="campo-form mb-3">
-                      <label htmlFor="region" className="form-label">Región:</label>
-                      <select
-                        id="region"
-                        className="form-select"
-                        value={region}
-                        onChange={manejarCambioRegion}
-                        required
-                      >
-                        <option value="">Selecciona una región</option>
-                        {REGIONES_CHILE.map(({ region: nombreRegion }) => (
-                          <option key={nombreRegion} value={nombreRegion}>
-                            {nombreRegion}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="campo-form mb-3">
-                      <label htmlFor="comuna" className="form-label">Comuna:</label>
-                      <select
-                        id="comuna"
-                        className="form-select"
-                        value={comuna}
-                        onChange={(e) => setComuna(e.target.value)}
-                        disabled={!region}
-                        required
-                      >
-                        <option value="">
-                          {region ? 'Selecciona una comuna' : 'Primero selecciona una región'}
-                        </option>
-                        {obtenerComunas(region).map((nombreComuna) => (
-                          <option key={nombreComuna} value={nombreComuna}>
-                            {nombreComuna}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
                     <FormField
                       label="Contraseña (mínimo 6 caracteres):"
                       id="clave"
@@ -203,7 +175,9 @@ export default function Login({ usuarioLogueado, setUsuarioLogueado }) {
                       onChange={(e) => setClave(e.target.value)}
                       required
                     />
-                    <button type="submit" className="btn btn-primary w-100">Registrarme</button>
+                    <button type="submit" className="btn btn-primary w-100" disabled={enviando}>
+                      {enviando ? 'Creando cuenta...' : 'Registrarme'}
+                    </button>
                     <p className="mt-3 mb-0">
                       ¿Ya tienes cuenta?{' '}
                       <button type="button" className="btn btn-link p-0" onClick={() => setModo('login')}>

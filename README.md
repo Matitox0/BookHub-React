@@ -100,20 +100,9 @@ npm run preview
 
 ## 🔑 Acceso de administrador
 
-El panel de administración (`/admin`) está protegido: solo la cuenta de administrador puede
-gestionar el inventario. Para entrar, inicia sesión en `/login` con:
-
-| Campo | Valor |
-|---|---|
-| Correo | `admin@bookhub.cl` |
-| Contraseña | `admin123` |
-
-Con una cuenta de cliente normal, el enlace "Administrador" **no** aparece en el menú y el
-panel muestra un mensaje de "Acceso restringido".
-
-> Nota: al no haber backend, estas credenciales viven en el frontend
-> (`src/service/authService.js`). En un proyecto real irían en el servidor y con la
-> contraseña hasheada.
+El panel de administración (`/admin`) está restringido por rol en el frontend y en Spring
+Security. La cuenta `admin@bookhub.cl` es creada por el backend; define `SEED_PASSWORD` en su
+entorno y usa esa clave al iniciar sesión. Los permisos efectivos siempre se validan en la API.
 
 ## ✅ Pruebas unitarias (Jasmine + Karma)
 
@@ -160,3 +149,4 @@ y `MainLayout`.
 
 - **ERS** — [Especificación de Requisitos del Software](docs/ERS-BookHub.md).
 - **Documento de cobertura de testing** — [alcance del testing](docs/Documento-de-Cobertura-Testing.md).
+- **Documento de integración** — [conexión con Spring Boot, base de datos y autenticación](docs/Integracion-Backend.md).

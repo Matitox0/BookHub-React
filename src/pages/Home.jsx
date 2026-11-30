@@ -3,8 +3,6 @@ import MainLayout from '../components/templates/MainLayout';
 import SearchForm from '../components/molecules/SearchForm';
 import BookGrid from '../components/organisms/BookGrid';
 import Pagination from '../components/molecules/Pagination';
-import { dataService } from '../service/dataService';
-import { aplicarOferta } from '../service/ofertaService';
 import '../styles/pages/Home.css';
 
 const LIBROS_POR_PAGINA = 6;
@@ -14,9 +12,8 @@ export default function Home({ libros, alAgregarAlCarrito, usuarioLogueado }) {
   const [filtro, setFiltro] = useState('');
   const [pagina, setPagina] = useState(1);
 
-  const [ofertas] = useState(() => dataService.obtenerOfertas());
-
-  const librosConOferta = libros.map((libro) => aplicarOferta(libro, ofertas));
+  // El backend ya entrega precioFinal y descuento calculados.
+  const librosConOferta = libros;
 
   const manejarBuscar = (e) => {
     e.preventDefault();

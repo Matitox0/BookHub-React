@@ -10,7 +10,7 @@ const SECCIONES = [
   { to: '/admin/pedidos', label: 'Pedidos' }
 ];
 
-export default function Admin({ libros, setLibros, usuarioLogueado }) {
+export default function Admin({ libros, categorias, recargarCatalogo, usuarioLogueado }) {
   // El panel de administración requiere sesión iniciada
   if (!usuarioLogueado) {
     return <Navigate to="/login" replace />;
@@ -59,7 +59,7 @@ export default function Admin({ libros, setLibros, usuarioLogueado }) {
           </aside>
 
           <section className="col-12 col-lg-9">
-            <Outlet context={{ libros, setLibros }} />
+            <Outlet context={{ libros, categorias, recargarCatalogo }} />
           </section>
         </div>
       </main>

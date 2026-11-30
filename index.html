@@ -8,6 +8,11 @@
   </head>
   <body>
     <div id="root"></div>
+    <script type="module">
+      // Si VITE_API_URL no está definida, apiClient usa el backend local.
+      const apiUrl = import.meta.env.VITE_API_URL;
+      if (apiUrl) window.__BOOKHUB_API_URL__ = apiUrl;
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
