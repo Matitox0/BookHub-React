@@ -181,6 +181,6 @@ export const listarComunas = async (idRegion) => {
   return (datos || []).map((c) => ({
     id: c.idComuna,
     nombre: c.nombre,
-    idRegion: c.region?.idRegion
+    idRegion: c.idRegion ?? c.region?.idRegion
   }));
 };

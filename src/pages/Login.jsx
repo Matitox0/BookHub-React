@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import MainLayout from '../components/templates/MainLayout';
 import FormField from '../components/molecules/FormField';
 import {
@@ -10,6 +10,8 @@ import {
 } from '../service/authService';
 
 export default function Login({ usuarioLogueado, setUsuarioLogueado }) {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [modo, setModo] = useState('login'); // 'login' | 'registro'
 
   // Campos de formulario
@@ -26,6 +28,10 @@ export default function Login({ usuarioLogueado, setUsuarioLogueado }) {
     try {
       const usuario = await iniciarSesion(email.trim(), clave);
       setUsuarioLogueado(usuario);
+      const destino = location.state?.from;
+      if (typeof destino === 'string' && destino.startsWith('/') && !destino.startsWith('//')) {
+        navigate(destino, { replace: true });
+      }
       alert(`¡Bienvenido de nuevo, ${usuario.nombre}!`);
       setClave('');
     } catch (error) {
@@ -52,6 +58,10 @@ export default function Login({ usuarioLogueado, setUsuarioLogueado }) {
         generoFavorito: genero.trim()
       });
       setUsuarioLogueado(usuario);
+      const destino = location.state?.from;
+      if (typeof destino === 'string' && destino.startsWith('/') && !destino.startsWith('//')) {
+        navigate(destino, { replace: true });
+      }
       alert(`¡Cuenta creada con éxito! Bienvenido a BookHub, ${usuario.nombre}.`);
       setClave('');
       setModo('login');
