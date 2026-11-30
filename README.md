@@ -18,7 +18,7 @@ La variable `VITE_API_URL` debe apuntar a la raíz de la API e incluir `/api/v1`
 ## Funciones
 
 - Catálogo de libros, categorías y ofertas consultado desde Spring Boot.
-- Registro e inicio de sesión con JWT y sesión persistida entre recargas.
+- Registro e inicio de sesión con JWT, refresh token y sesión persistida en `sessionStorage` entre recargas.
 - Carrito local del navegador.
 - Checkout que registra pedidos por API, verifica stock en el servidor y guarda método de pago y despacho.
 - Panel ADMIN para administrar libros, categorías, ofertas y pedidos.
@@ -36,6 +36,7 @@ npm run build     # build de producción
 
 ## Documentación
 
+- [Checklist de evidencias para la pauta EP3](docs/Checklist-Pauta.md).
 - [Manual de usuario](docs/Manual-de-Usuario.md).
 - [Documento de integración con Spring Boot](docs/Integracion-Backend.md).
 - [ERS](docs/ERS-BookHub.md).

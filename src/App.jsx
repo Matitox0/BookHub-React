@@ -28,7 +28,7 @@ export default function App() {
   // Persistencia de carrito
   const [carrito, setCarrito] = useState(() => dataService.obtenerCarrito());
 
-  // Persistencia de sesión: se restaura desde localStorage y luego se
+  // Persistencia de sesión: se restaura desde sessionStorage y luego se
   // revalida contra el backend para refrescar el token y el rol.
   const [usuarioLogueado, setUsuarioLogueado] = useState(() => obtenerSesion());
 

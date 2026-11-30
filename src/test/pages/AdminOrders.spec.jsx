@@ -22,11 +22,13 @@ const pedidoDto = (estado = { idEstado: 1, nombre: 'Pendiente' }) => ({
 describe('AdminOrders', () => {
   beforeEach(() => {
     localStorage.clear();
-    localStorage.setItem('bookhub_token', 'test-admin-token');
+    sessionStorage.clear();
+    sessionStorage.setItem('bookhub_token', 'test-admin-token');
   });
 
   afterEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   it('carga pedidos, actualiza su estado y elimina mediante la API', async () => {

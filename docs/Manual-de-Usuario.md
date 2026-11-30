@@ -33,7 +33,7 @@ La interfaz oculta y restringe estas acciones por rol, y Spring Security vuelve 
 
 ## Sesión y cierre
 
-La sesión se revalida con el backend al recargar la aplicación. Usa **Mi Perfil → Cerrar sesión** al terminar, especialmente en un equipo compartido. La aplicación guarda tokens JWT en el almacenamiento del navegador para restaurar la sesión; evita instalar extensiones no confiables y mantén el navegador actualizado.
+La sesión se revalida con el backend al recargar la aplicación. Los JWT y el perfil se guardan en `sessionStorage`, que conserva la sesión al recargar la pestaña y se limpia al finalizarla. El carrito se guarda aparte para que siga disponible. Usa **Mi Perfil → Cerrar sesión** al terminar, especialmente en un equipo compartido.
 
 ## Ayuda y errores comunes
 

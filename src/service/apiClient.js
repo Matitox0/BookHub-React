@@ -23,6 +23,15 @@ const TOKEN_KEY = 'bookhub_token';
 const REFRESH_KEY = 'bookhub_refresh_token';
 const USER_KEY = 'bookhub_user';
 
+// Conserva sesiones de versiones previas y deja de persistir JWT en localStorage.
+for (const key of [TOKEN_KEY, REFRESH_KEY, USER_KEY]) {
+  const legacyValue = localStorage.getItem(key);
+  if (!sessionStorage.getItem(key) && legacyValue) {
+    sessionStorage.setItem(key, legacyValue);
+  }
+  localStorage.removeItem(key);
+}
+
 export class ApiError extends Error {
   constructor(message, status, body) {
     super(message);
@@ -32,11 +41,11 @@ export class ApiError extends Error {
   }
 }
 
-export const getToken = () => localStorage.getItem(TOKEN_KEY);
-export const getRefreshToken = () => localStorage.getItem(REFRESH_KEY);
+export const getToken = () => sessionStorage.getItem(TOKEN_KEY);
+export const getRefreshToken = () => sessionStorage.getItem(REFRESH_KEY);
 
 export const getStoredUser = () => {
-  const raw = localStorage.getItem(USER_KEY);
+  const raw = sessionStorage.getItem(USER_KEY);
   if (!raw) return null;
   try {
     return JSON.parse(raw);
@@ -50,9 +59,9 @@ export const hasSession = () => Boolean(getToken());
 export const saveSession = (data) => {
   if (!data || !data.token) return null;
 
-  localStorage.setItem(TOKEN_KEY, data.token);
+  sessionStorage.setItem(TOKEN_KEY, data.token);
   if (data.refreshToken) {
-    localStorage.setItem(REFRESH_KEY, data.refreshToken);
+    sessionStorage.setItem(REFRESH_KEY, data.refreshToken);
   }
 
   const usuario = {
@@ -62,14 +71,14 @@ export const saveSession = (data) => {
     rol: data.rol,
     generoFavorito: data.generoFavorito || ''
   };
-  localStorage.setItem(USER_KEY, JSON.stringify(usuario));
+  sessionStorage.setItem(USER_KEY, JSON.stringify(usuario));
   return usuario;
 };
 
 export const clearSession = () => {
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(REFRESH_KEY);
-  localStorage.removeItem(USER_KEY);
+  sessionStorage.removeItem(TOKEN_KEY);
+  sessionStorage.removeItem(REFRESH_KEY);
+  sessionStorage.removeItem(USER_KEY);
 };
 
 let refreshPromise = null;

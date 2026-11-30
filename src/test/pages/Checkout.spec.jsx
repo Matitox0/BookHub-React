@@ -12,11 +12,13 @@ const respuestaJson = (body, status = 200) => ({
 describe('Checkout', () => {
   beforeEach(() => {
     localStorage.clear();
-    localStorage.setItem('bookhub_token', 'test-access-token');
+    sessionStorage.clear();
+    sessionStorage.setItem('bookhub_token', 'test-access-token');
   });
 
   afterEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   it('registra el pedido en la API con los ids del carrito y limpia el carrito al confirmar', async () => {

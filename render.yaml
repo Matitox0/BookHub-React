@@ -7,7 +7,7 @@ services:
     staticPublishPath: ./dist
     envVars:
       - key: VITE_API_URL
-        sync: false
+        value: https://bookhub-backend-1-kacu.onrender.com/api/v1
     routes:
       - type: rewrite
         source: /*
