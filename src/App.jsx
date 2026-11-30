@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Home from './pages/Home';
 import Categorias from './pages/Categorias';
 import Ofertas from './pages/Ofertas';
@@ -14,6 +14,7 @@ import AdminProducts from './pages/admin/AdminProducts';
 import AdminCategories from './pages/admin/AdminCategories';
 import AdminOffers from './pages/admin/AdminOffers';
 import AdminOrders from './pages/admin/AdminOrders';
+import Vendedor from './pages/Vendedor';
 import { dataService } from './service/dataService';
 import { listarCategorias, listarLibros } from './service/catalogoService';
 import { obtenerSesion, validarSesion } from './service/authService';
@@ -31,6 +32,7 @@ export default function App() {
   // Persistencia de sesión: se restaura desde sessionStorage y luego se
   // revalida contra el backend para refrescar el token y el rol.
   const [usuarioLogueado, setUsuarioLogueado] = useState(() => obtenerSesion());
+  const esVendedorSesion = usuarioLogueado?.rol === 'vendedor';
 
   const recargarCatalogo = useCallback(async () => {
     try {
@@ -140,7 +142,7 @@ export default function App() {
         <Route
           path="/"
           element={
-            <Home
+            esVendedorSesion ? <Navigate to="/vendedor" replace /> : <Home
               libros={libros}
               alAgregarAlCarrito={alAgregarAlCarrito}
               usuarioLogueado={usuarioLogueado}
@@ -149,52 +151,56 @@ export default function App() {
         />
         <Route
           path="/categorias"
-          element={
+          element={esVendedorSesion ? <Navigate to="/vendedor" replace /> : (
             <Categorias
               libros={libros}
               categorias={categorias}
               alAgregarAlCarrito={alAgregarAlCarrito}
               usuarioLogueado={usuarioLogueado}
             />
-          }
+          )}
         />
         <Route
           path="/ofertas"
-          element={
+          element={esVendedorSesion ? <Navigate to="/vendedor" replace /> : (
             <Ofertas
               libros={libros}
               alAgregarAlCarrito={alAgregarAlCarrito}
               usuarioLogueado={usuarioLogueado}
             />
-          }
+          )}
         />
         <Route
           path="/cart"
-          element={
+          element={esVendedorSesion ? <Navigate to="/vendedor" replace /> : (
             <Cart
               carrito={carrito}
               setCarrito={setCarrito}
               usuarioLogueado={usuarioLogueado}
             />
-          }
+          )}
         />
         <Route
           path="/checkout"
-          element={
+          element={esVendedorSesion ? <Navigate to="/vendedor" replace /> : (
             <Checkout
               carrito={carrito}
               setCarrito={setCarrito}
               usuarioLogueado={usuarioLogueado}
             />
-          }
+          )}
+        />
+        <Route
+          path="/vendedor"
+          element={<Vendedor libros={libros} usuarioLogueado={usuarioLogueado} />}
         />
         <Route
           path="/pago-exitoso"
-          element={<PaymentSuccess usuarioLogueado={usuarioLogueado} />}
+          element={esVendedorSesion ? <Navigate to="/vendedor" replace /> : <PaymentSuccess usuarioLogueado={usuarioLogueado} />}
         />
         <Route
           path="/pago-fallido"
-          element={<PaymentFailure usuarioLogueado={usuarioLogueado} />}
+          element={esVendedorSesion ? <Navigate to="/vendedor" replace /> : <PaymentFailure usuarioLogueado={usuarioLogueado} />}
         />
         <Route
           path="/admin"

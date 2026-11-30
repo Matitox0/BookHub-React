@@ -1,50 +1,42 @@
 # Manual de usuario de BookHub
 
-## Acceso
+## Acceso al sistema
 
-Abre la dirección pública de BookHub o, en desarrollo, `http://localhost:5173`. El catálogo y las opciones de checkout requieren que el backend esté operativo. Para la presentación usa una cuenta habilitada en el backend; el proyecto crea `admin@bookhub.cl`, `vendedor@bookhub.cl` y `cliente@bookhub.cl` con la contraseña configurada como `SEED_PASSWORD`.
+Abre el frontend público o ejecuta `npm ci` y `npm run dev` en desarrollo. El frontend necesita el backend configurado en `VITE_API_URL` para cargar catálogo, autenticar y guardar pedidos. Las cuentas demo (`admin@bookhub.cl`, `vendedor@bookhub.cl`, `cliente@bookhub.cl`) solo se crean si `SEED_PASSWORD` estaba configurada cuando se inicializó el backend y cada cuenta aún no existía. Solicita al responsable del despliegue una cuenta de prueba; no se publican claves en este manual.
 
-## Explorar y armar un carrito
+## Visitante y cliente
 
-1. Desde **Inicio**, busca por título o autor y usa las páginas de resultados para recorrer el catálogo.
-2. En **Categorías** puedes filtrar los libros por género; en **Ofertas** aparecen libros cuyo descuento está configurado en el inventario.
-3. Selecciona la cantidad disponible y agrega el libro al carrito. El catálogo muestra el stock; el backend vuelve a comprobarlo al registrar el pedido.
-4. Abre **Carrito de Compras** para quitar productos o vaciarlo. El carrito persiste en el mismo navegador.
+1. **Explorar:** en Inicio busca por título o autor; usa Categorías y Ofertas para filtrar el catálogo.
+2. **Carrito:** agrega libros y cantidades, revisa subtotales y continúa al checkout.
+3. **Iniciar sesión:** entra en Acceder / Registrarse. El registro público crea una cuenta con rol cliente.
+4. **Checkout:** completa los datos solicitados, región, comuna y método de pago. Confirma el pedido.
+5. **Resultado:** el sistema muestra el número/estado del pedido. El backend vuelve a comprobar stock y calcula el total.
+6. **Perfil y cierre:** Mi Perfil permite revisar la sesión y cerrar sesión. La sesión usa `sessionStorage`; el carrito permanece en el navegador.
 
-## Crear un pedido
+El sistema no procesa cobros. No escribas números de tarjeta ni códigos de seguridad.
 
-1. Entra en **Finalizar compra**. Debes iniciar sesión como cliente; si la sesión venció, inicia sesión de nuevo y volverás al checkout.
-2. Completa nombre, correo, dirección, región, comuna y método de pago.
-3. Pulsa **Confirmar pedido**. Si el pedido se guarda, se descuenta el stock y se muestra el número de orden y estado.
+## Vendedor
 
-El proyecto registra el método de pago, pero no procesa cobros. No ingreses ni almacenes números de tarjetas o códigos de seguridad.
+1. Inicia sesión con una cuenta cuyo rol sea `vendedor`.
+2. En el menú elige **Panel de vendedor**.
+3. En **Catálogo de productos**, revisa título, autor, precio, stock y abre **Ver detalle** para leer la descripción y categorías.
+4. En **Pedidos**, revisa número de orden, fecha, cliente, estado y total. Abre **Ver detalle** para ver libros, cantidades y datos de despacho disponibles.
+5. La vista es de consulta. El menú de tienda/compra y las opciones de administración no se muestran para el vendedor; el backend también bloquea las operaciones no autorizadas.
 
-## Panel de administración
+## Administrador
 
-Solo el rol `admin` puede abrir **Administrador**. En el panel:
+1. Inicia sesión con una cuenta `admin` y entra a **Administrador**.
+2. **Productos:** consulta, crea, edita o elimina libros; configura editorial, categorías, stock y descuento.
+3. **Categorías:** crea o elimina categorías según las relaciones del catálogo.
+4. **Ofertas:** asigna o quita descuentos; el precio final aparece en la tienda.
+5. **Pedidos:** consulta compras, cambia su estado o elimina registros.
+6. **Resumen:** revisa métricas y pedidos recientes.
 
-- **Productos:** crea, edita o elimina libros; define categorías, editorial, stock y descuento.
-- **Categorías:** crea y elimina categorías. No se puede quitar una categoría que siga asignada a libros.
-- **Ofertas:** asigna o quita un descuento en un libro. El precio rebajado se refleja en el catálogo.
-- **Pedidos:** revisa compras, cambia el estado usando el selector o elimina un pedido.
-- **Resumen:** revisa las cantidades de catálogo y pedidos y los totales de órdenes no pendientes ni canceladas.
+El frontend organiza estas acciones; cada solicitud se valida otra vez en Spring Security.
 
-La interfaz oculta y restringe estas acciones por rol, y Spring Security vuelve a verificar cada solicitud en el backend.
+## Capturas de pantalla
 
-## Sesión y cierre
-
-La sesión se revalida con el backend al recargar la aplicación. Los JWT y el perfil se guardan en `sessionStorage`, que conserva la sesión al recargar la pestaña y se limpia al finalizarla. El carrito se guarda aparte para que siga disponible. Usa **Mi Perfil → Cerrar sesión** al terminar, especialmente en un equipo compartido.
-
-## Ayuda y errores comunes
-
-- **No carga el catálogo:** confirma que el backend esté activo, revisa `VITE_API_URL` y que `CORS_ORIGINS` permita el dominio del frontend.
-- **No permite iniciar sesión:** verifica correo/clave y que `SEED_PASSWORD` esté configurada para las cuentas de demostración.
-- **No registra un pedido:** confirma que haya stock, que la comuna y el método de pago sigan disponibles y que el usuario tenga rol `cliente`.
-- **Acceso restringido en el panel:** inicia sesión con una cuenta `admin`; cambiar el estado en el navegador no concede permisos en la API.
-
-## Recorrido visual
-
-Las capturas usan datos locales de demostración. El checkout confirma la creación del pedido; no se realiza un cobro en línea.
+Las imágenes siguientes son evidencia visual de las pantallas. Antes de entregar, reemplázalas por capturas tomadas en la versión integrada publicada si difieren del estado actual. Oculta correos personales, claves, tokens y otros datos sensibles.
 
 ### Catálogo
 
@@ -56,7 +48,7 @@ Las capturas usan datos locales de demostración. El checkout confirma la creaci
 
 ### Checkout
 
-![Formulario de entrega y confirmación de pedido](images/03-checkout.png)
+![Formulario de despacho y pedido](images/03-checkout.png)
 
 ### Administración
 
@@ -67,3 +59,12 @@ Las capturas usan datos locales de demostración. El checkout confirma la creaci
 ![Administración de ofertas](images/06-admin-ofertas.png)
 
 ![Administración de pedidos](images/07-admin-pedidos.png)
+
+Agrega una captura de `/vendedor` con la lista/detalle de productos y pedidos para evidenciar el rol vendedor.
+
+## Ayuda
+
+- **Catálogo no carga:** confirma que backend está activo, que `VITE_API_URL` termina en `/api/v1` y que `CORS_ORIGINS` incluye el dominio frontend.
+- **Login falla:** confirma que el usuario existe en Neon y usa la contraseña correcta. Configurar `SEED_PASSWORD` no cambia la clave de cuentas ya creadas.
+- **Vendedor no ve pedidos:** confirma el rol `vendedor`, cierra/abre sesión para renovar JWT y revisa que la cuenta esté activa en Neon.
+- **Pedido rechazado:** confirma sesión de cliente, stock suficiente y datos de comuna/método de pago válidos.
