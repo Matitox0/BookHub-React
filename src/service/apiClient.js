@@ -28,6 +28,12 @@ const TOKEN_KEY = 'bookhub_token';
 const REFRESH_KEY = 'bookhub_refresh_token';
 const USER_KEY = 'bookhub_user';
 
+// Época de la sesión: cambia cada vez que se cierra sesión. Permite descartar
+// respuestas en vuelo (validaciones o refresh) que, al llegar tarde, podrían
+// restaurar una sesión que el usuario ya cerró.
+let sessionEpoch = 0;
+export const getSessionEpoch = () => sessionEpoch;
+
 // Conserva sesiones de versiones previas y deja de persistir JWT en localStorage.
 for (const key of [TOKEN_KEY, REFRESH_KEY, USER_KEY]) {
   const legacyValue = localStorage.getItem(key);
@@ -109,6 +115,7 @@ export const saveSession = (data) => {
 };
 
 export const clearSession = () => {
+  sessionEpoch += 1;
   sessionStorage.removeItem(TOKEN_KEY);
   sessionStorage.removeItem(REFRESH_KEY);
   sessionStorage.removeItem(USER_KEY);
@@ -124,6 +131,7 @@ const renovarToken = async () => {
 
   if (!refreshPromise) {
     refreshPromise = (async () => {
+      const epochAlIniciar = getSessionEpoch();
       const respuesta = await fetchConTimeout(
         `${API_URL}/auth/refresh`,
         {
@@ -143,6 +151,12 @@ const renovarToken = async () => {
           respuesta.status,
           datos
         );
+      }
+
+      // Si el usuario cerró sesión mientras se renovaba el token, no se
+      // restaura la sesión.
+      if (epochAlIniciar !== getSessionEpoch()) {
+        throw new ApiError('Sesión cerrada. Vuelve a iniciar sesión.', 401);
       }
 
       saveSession(datos);
