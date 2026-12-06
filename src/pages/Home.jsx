@@ -3,7 +3,6 @@ import MainLayout from '../components/templates/MainLayout';
 import SearchForm from '../components/molecules/SearchForm';
 import BookGrid from '../components/organisms/BookGrid';
 import Pagination from '../components/molecules/Pagination';
-import VideoSection from '../components/organisms/VideoSection';
 import '../styles/pages/Home.css';
 
 const LIBROS_POR_PAGINA = 6;
@@ -84,8 +83,6 @@ export default function Home({ libros, alAgregarAlCarrito, usuarioLogueado }) {
           totalPaginas={totalPaginas}
           onChange={setPagina}
         />
-
-        <VideoSection />
       </main>
     </MainLayout>
   );
