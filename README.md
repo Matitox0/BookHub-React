@@ -37,13 +37,20 @@ npm run build     # build de producción
 
 ## Documentación
 
-- [Checklist de evidencias para la pauta EP3](docs/Checklist-Pauta.md).
+- [ERS — Evaluación Final Transversal](docs/ERS-BookHub.md).
 - [Manual de usuario](docs/Manual-de-Usuario.md).
-- [Documento de integración con Spring Boot](docs/Integracion-Backend.md).
 - [Documentación de API](docs/Documentacion-API.md).
-- [ERS](docs/ERS-BookHub.md).
+- [Documento de integración con Spring Boot](docs/Integracion-Backend.md).
 - [Documento de cobertura de testing](docs/Documento-de-Cobertura-Testing.md).
 - [Matriz de cumplimiento de la pauta](docs/Checklist-Pauta.md).
+- [Verificación responsive en móvil](docs/Verificacion-Responsive.md).
+- [Pruebas de sesión y logout](docs/Pruebas-Sesion.md).
+
+## Despliegue y estado
+
+- Frontend: <https://book-hub-react-proyectos-fa0d.vercel.app>
+- API: <https://bookhub-backend-1-kacu.onrender.com/api/v1> · [Swagger](https://bookhub-backend-1-kacu.onrender.com/swagger-ui/index.html)
+- Verificación del 06-12-2026: `npm test` → 49/49 pruebas; backend → 15/15; build de producción correcto; login de los tres roles y flujo de compra verificados.
 
 ## Repositorios
 

@@ -4,10 +4,11 @@
 
 | Campo | Detalle |
 |---|---|
-| Evaluación | Evaluación 3 (40 %) |
-| Versión | 3.0 — solución integrada frontend/backend |
-| Fecha | 30 de noviembre de 2026 |
+| Evaluación | Evaluación Final Transversal (EFT) |
+| Versión | 4.0 — solución integrada frontend/backend |
+| Fecha | 6 de diciembre de 2026 |
 | Repositorios | [Frontend](https://github.com/Matitox0/BookHub-React) · [Backend](https://github.com/Matitox0/BookHub-Backend) |
+| Despliegue | [Frontend en Vercel](https://book-hub-react-proyectos-fa0d.vercel.app) · [API en Render](https://bookhub-backend-1-kacu.onrender.com/api/v1) |
 
 ## 1. Propósito y alcance
 
@@ -20,9 +21,9 @@ El checkout registra pedidos pendientes y descuenta el stock validado por el bac
 | Rol | Permisos en la aplicación |
 |---|---|
 | Visitante | Explorar el catálogo, buscar libros, revisar categorías y ofertas, y armar un carrito. |
-| Cliente | Usar la tienda, registrarse/iniciar sesión, crear pedidos y consultar su propio historial. |
+| Cliente | Usar la tienda, registrarse/iniciar sesión, crear pedidos y consultar su historial mediante `GET /api/v1/pedidos/mis-pedidos`. |
 | Vendedor | Consultar el catálogo y el detalle de libros; consultar pedidos y el detalle de cada pedido. La interfaz del vendedor oculta tienda de compra y administración. |
-| Administrador | Gestionar libros, categorías, editoriales, usuarios y pedidos; consultar el panel de administración. |
+| Administrador | Gestionar libros, categorías, ofertas y pedidos desde el panel; administrar editoriales y usuarios mediante la API/Swagger. |
 
 Los permisos se aplican en Spring Security. El frontend oculta rutas y controles según el rol para facilitar el uso; esa presentación no reemplaza la autorización del servidor.
 
@@ -35,9 +36,9 @@ Los permisos se aplican en Spring Security. El frontend oculta rutas y controles
 | RF-03 | Mantener la sesión entre recargas y renovarla cuando corresponda. | Implementado mediante `sessionStorage`, `/auth/me` y `/auth/refresh`. |
 | RF-04 | Crear y consultar carrito en la tienda. | Carrito persistido localmente en el navegador; el servidor valida stock al confirmar. |
 | RF-05 | Registrar pedido con datos de envío y método de pago. | Implementado; el backend calcula total, verifica y descuenta stock, y crea el pedido pendiente. |
-| RF-06 | Permitir al cliente revisar sus pedidos. | Implementado con historial asociado al usuario autenticado. |
+| RF-06 | Permitir al cliente revisar sus pedidos. | API implementada: `GET /api/v1/pedidos/mis-pedidos` devuelve el historial del usuario autenticado. La vista dedicada en el frontend no forma parte de esta entrega; el historial se verifica desde Swagger. |
 | RF-07 | Permitir al vendedor consultar productos y pedidos con sus detalles. | Implementado en `/vendedor` como vista de solo lectura. |
-| RF-08 | Permitir al administrador gestionar catálogo, usuarios y pedidos. | Implementado con endpoints protegidos por rol. |
+| RF-08 | Permitir al administrador gestionar catálogo, usuarios y pedidos. | Panel para libros, categorías, ofertas y pedidos; endpoints ADMIN para editoriales y usuarios. La gestión de usuarios y editoriales se realiza por API/Swagger. |
 | RF-09 | Restringir operaciones y datos según rol. | Implementado en API con Spring Security y reflejado en la navegación del frontend. |
 | RF-10 | Documentar y versionar la API. | Implementado con rutas `/api/v1`, OpenAPI y Swagger UI. |
 
@@ -46,9 +47,10 @@ Los permisos se aplican en Spring Security. El frontend oculta rutas y controles
 - La API valida entradas y centraliza la lógica de negocio en servicios.
 - Las contraseñas se guardan con BCrypt; la API es stateless y usa access/refresh JWT.
 - La configuración sensible se inyecta desde variables de entorno. No se versionan `.env` reales ni claves.
-- La interfaz es responsiva y consume JSON por HTTPS en producción.
+- La interfaz es responsiva y consume JSON por HTTPS en producción. Se verificó en 390 × 844 que la navbar, las grillas y el checkout no generan desbordamiento horizontal; la evidencia está en [Verificación responsive](Verificacion-Responsive.md).
+- La sesión se conserva en `sessionStorage` entre recargas y el logout invalida las respuestas tardías de `/auth/me`; la evidencia está en [Pruebas de sesión](Pruebas-Sesion.md).
 - La base usa PostgreSQL. Hibernate crea o actualiza el esquema y `DataInitializer` agrega catálogos/libros faltantes sin duplicar por título y autor.
-- Las pruebas unitarias del backend y las pruebas frontend se describen en `Documento-de-Cobertura-Testing.md`.
+- Verificación del 06-12-2026: **49/49 pruebas frontend** y **15 pruebas backend** exitosas; build de producción correcto. La cobertura instrumentada de componentes es 66,66 % de sentencias, 65,33 % de ramas, 60 % de funciones y 68,25 % de líneas. El detalle está en [Documento de cobertura](Documento-de-Cobertura-Testing.md).
 
 ## 5. Arquitectura
 
@@ -84,7 +86,7 @@ Entidades principales: `Libro`, `Categoria`, `Editorial`, `Imagen`, `Usuario`, `
 1. El cliente explora catálogo y agrega libros al carrito.
 2. Inicia sesión y completa despacho y método de pago.
 3. El frontend envía los identificadores/cantidades a `POST /api/v1/pedidos` con su JWT.
-4. El backend vuelve a validar disponibilidad, calcula el total, descuenta stock y persiste el pedido pendiente.
+4. El backend vuelve a validar disponibilidad con lock pesimista (`findByIdForUpdate`), calcula el total, descuenta stock y persiste el pedido pendiente.
 5. El frontend muestra el resultado y el número de orden. No se procesa un cobro real.
 
 ### Administración y consulta de vendedor
@@ -97,11 +99,14 @@ El administrador modifica catálogo y gestiona pedidos desde el panel. El vended
 - La arquitectura, modelo relacional, comunicación y evidencia se detallan en [Integración Backend](Integracion-Backend.md).
 - El uso por rol se describe en el [Manual de usuario](Manual-de-Usuario.md).
 - La matriz de correspondencia con la pauta está en [Checklist-Pauta](Checklist-Pauta.md).
-- El estado del backend se debe demostrar con la respuesta actual de Swagger y el recorrido en el frontend desplegado. Las capturas del manual son ilustrativas y se deben reemplazar si no corresponden a la versión desplegada.
+- La verificación del 06-12-2026 confirmó el frontend y el backend desplegados, el login de los tres roles, el checkout, el panel de administración y la vista de vendedor. Las capturas del manual corresponden a esa versión.
+- Evidencias complementarias: [responsive móvil](Verificacion-Responsive.md) y [persistencia/cierre de sesión](Pruebas-Sesion.md).
 
 ## 9. Límites conocidos
 
 - No existe procesamiento de pagos ni pasarela bancaria.
 - El correo y otros avisos transaccionales no forman parte del flujo.
-- Las cuentas demo solo se crean cuando Render tiene `SEED_PASSWORD` configurada; si ya existen en la base, el inicializador conserva sus cuentas y contraseñas.
+- No hay una pantalla dedicada de “Mis pedidos” para el cliente; el historial está disponible en `GET /api/v1/pedidos/mis-pedidos` y se verifica por Swagger.
+- El panel administrativo cubre libros, categorías, ofertas y pedidos. La gestión visual de usuarios y editoriales no está incluida; se realiza con los endpoints ADMIN y Swagger.
+- Las cuentas demo están creadas y fueron verificadas. La clave se comparte por un canal privado; no se publica en el repositorio, documentos ni capturas. `SEED_PASSWORD` solo se usa para crear cuentas faltantes en un entorno nuevo.
 - El carrito se conserva en el navegador y no se sincroniza entre dispositivos.

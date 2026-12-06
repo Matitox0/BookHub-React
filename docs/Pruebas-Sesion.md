@@ -54,7 +54,7 @@ Commit de la corrección: `0fe4c43` — `fix: evitar que la validacion de sesion
 
 ## Pruebas automatizadas
 
-- `npm test`: **51/51 pruebas exitosas**.
+- `npm test`: **49/49 pruebas exitosas** (16 archivos de prueba).
 - `npm run build`: compilación de producción correcta.
 - Verificación E2E sobre el despliegue de Vercel con Chrome DevTools Protocol.
 

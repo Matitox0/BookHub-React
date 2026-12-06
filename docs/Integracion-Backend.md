@@ -1,5 +1,7 @@
 # Documento de integración — BookHub
 
+**Evaluación Final Transversal (EFT) · Actualizado: 6 de diciembre de 2026.**
+
 ## 1. Propósito
 
 Describe el modelo relacional, el intercambio de datos entre React, la API Spring Boot y Neon, los endpoints usados, la seguridad y las comprobaciones de integración. La especificación completa de rutas está en [Documentación de API](Documentacion-API.md).
@@ -23,7 +25,7 @@ PostgreSQL (Neon)
 - Frontend esperado: `https://book-hub-react-proyectos-fa0d.vercel.app`
   (`https://book-hub-react.vercel.app` es un despliegue antiguo y **no** está permitido por CORS)
 
-El log de Render compartido el 30-11-2026 muestra el backend activo, Tomcat escuchando en el puerto asignado por Render (`10000`) y una conexión PostgreSQL exitosa a Neon. Esto verifica el arranque backend y la conexión DB en ese momento; no sustituye una prueba del frontend desplegado.
+La verificación funcional del 06-12-2026 confirmó el backend activo, la respuesta de la API, el catálogo y el checkout consumidos desde el frontend desplegado, y el login de los tres roles. Render puede suspender el servicio gratuito por inactividad; la primera carga puede tardar 20–30 segundos.
 
 ## 3. Modelo relacional
 
@@ -46,16 +48,17 @@ Hibernate mantiene el esquema con `ddl-auto=update`. `DataInitializer` agrega ro
 3. `catalogoService.js` transforma entidades/DTO del backend a los nombres que usa la interfaz.
 4. `authService.js` inicia sesión y registra clientes usando `/auth`; almacena tokens y perfil en `sessionStorage`.
 5. Al recargar, la app revalida la sesión con `/auth/me`; al recibir `401`, intenta renovar una vez con `/auth/refresh`.
-6. Checkout envía libro/cantidad, despacho y método de pago a `POST /api/v1/pedidos`. El servidor identifica al usuario desde JWT, valida stock, calcula total, descuenta existencias y guarda el pedido pendiente.
+6. Checkout envía libro/cantidad, despacho y método de pago a `POST /api/v1/pedidos`. El servidor identifica al usuario desde JWT, valida stock con lock pesimista (`findByIdForUpdate`), calcula total, descuenta existencias y guarda el pedido pendiente.
 7. El panel vendedor obtiene lista de productos y `GET /api/v1/pedidos`; los detalles se muestran en modo lectura. La API valida `VENDEDOR` o `ADMIN` para las consultas de pedidos.
 8. El administrador realiza operaciones de escritura a través de endpoints restringidos a `ADMIN`.
+9. El cliente puede consultar su historial con `GET /api/v1/pedidos/mis-pedidos`; la vista dedicada en el frontend no forma parte de esta entrega.
 
 ## 5. Permisos aplicados
 
 | Rol | Operaciones principales |
 |---|---|
 | Visitante | GET de catálogo y catálogos auxiliares; registro/login. |
-| CLIENTE | Flujos públicos, creación de pedidos e historial propio. |
+| CLIENTE | Flujos públicos, creación de pedidos e historial propio por API. |
 | VENDEDOR | GET de productos y detalle; GET de pedidos y detalle. No modifica datos. |
 | ADMIN | CRUD de catálogo/usuarios, lectura y gestión de pedidos. |
 
@@ -73,12 +76,14 @@ En ejecución local se pueden definir `PGHOST`, `PGDATABASE`, `PGUSER`, `PGPASSW
 
 ## 7. Pruebas y resultado de comunicación
 
-- Backend: pruebas unitarias en `src/test/java`; ejecutar `.\mvnw.cmd test` desde Windows.
-- Frontend: pruebas automatizadas y cobertura se describen en [Documento de cobertura](Documento-de-Cobertura-Testing.md).
-- Integración desplegada: el log de Render del 30-11-2026 acredita conexión DB y estado `Your service is live`.
-- Comprobación de demo recomendada: abrir Swagger y luego el frontend público; consultar catálogo, iniciar sesión por rol, abrir vista de vendedor, crear un pedido de prueba como cliente y confirmar su persistencia/stock en la respuesta. La ronda de presentación debe usar evidencia capturada en el despliegue actual.
+- Backend: **15 pruebas** en `src/test/java`; ejecutar `.\mvnw.cmd test` desde Windows. Resultado del 06-12-2026: 15/15 exitosas.
+- Frontend: **49 pruebas** en 16 archivos; ejecutar `npm test`. Resultado del 06-12-2026: 49/49 exitosas. Cobertura y alcance en [Documento de cobertura](Documento-de-Cobertura-Testing.md).
+- Integración desplegada: el 06-12-2026 se verificaron catálogo, login de ADMIN/VENDEDOR/CLIENTE, checkout, panel de administración y vista de vendedor sobre Vercel + Render + Neon.
+- Responsive: navbar, grillas y checkout verificados en 390 × 844; evidencia en [Verificación responsive](Verificacion-Responsive.md).
+- Sesión: persistencia, recarga, logout y respuesta tardía de `/auth/me`; evidencia en [Pruebas de sesión](Pruebas-Sesion.md).
+- Comprobación de demo recomendada: abrir Swagger y luego el frontend público; consultar catálogo, iniciar sesión por rol, abrir vista de vendedor, crear un pedido de prueba como cliente y confirmar su persistencia/stock. La ronda de presentación debe usar evidencia del despliegue actual.
 
-El log de arranque también indicó que `SEED_PASSWORD` no estaba configurada; por eso el inicializador omitió crear cuentas demo nuevas en ese despliegue. Configúrala en Render si faltan usuarios de prueba para demostrar los roles.
+Las cuentas demo están creadas y fueron verificadas. La clave se comparte por un canal privado y no se publica. `SEED_PASSWORD` solo se usa para crear cuentas faltantes en un entorno nuevo; no cambia la clave de cuentas existentes.
 
 ## 8. Alcance funcional de pago
 
