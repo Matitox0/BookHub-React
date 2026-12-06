@@ -26,7 +26,7 @@
 | ERS | `docs/ERS-BookHub.md`, versión 4.0 para la EFT. | Incluido y actualizado al 06-12-2026. |
 | Manual de usuario con pantallazos | `docs/Manual-de-Usuario.md` y `docs/images/` con capturas del despliegue actual. | Incluido; 8 capturas tomadas el 06-12-2026, con datos personales enmascarados. |
 | Documentación API e integración | `docs/Documentacion-API.md` y `docs/Integracion-Backend.md`. | Incluidos y actualizados. |
-| Entrega comprimida | `entregables/BookHub-Frontend.zip` y `entregables/BookHub-Backend.zip`. | Se regeneran desde el HEAD final; excluyen `node_modules`, `dist`, `coverage`, `.git`, `.env`, `target` y archivos locales. |
+| Entrega comprimida | `entregables/BookHub-Frontend.zip` y `entregables/BookHub-Backend.zip`. | Regenerados el 06-12-2026 desde el HEAD final; excluyen `node_modules`, `dist`, `coverage`, `.git`, `.env`, `target` y archivos locales. |
 | Presentación y ronda de preguntas | Guion de 15 minutos, demo de los tres roles y video de respaldo para contingencias. | Preparar ensayo, calentar Render 1–2 minutos antes y llevar las preguntas de defensa. |
 | Seguridad de la entrega | Sin contraseñas, tokens, cadenas de conexión ni `.env` reales en Git, documentos, capturas o ZIP. Cuentas demo con clave compartida por canal privado. | Verificar antes de enviar. Si alguna clave estuvo expuesta en el historial, rotarla en Neon/Render antes de la defensa. |
 
