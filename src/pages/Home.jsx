@@ -56,12 +56,7 @@ export default function Home({ libros, alAgregarAlCarrito, usuarioLogueado }) {
 
   return (
     <MainLayout usuarioLogueado={usuarioLogueado}>
-      {/* 2. Capa de Overlay tipo marco/pillarbox */}
-      <div className="home-frame-overlay" aria-hidden="true">
-        <img src="src/assets/marco-overlay.html" alt="" />
-      </div>
-
-      {/* 3. Contenido principal */}
+      {/* Contenido principal */}
       <main className="container home-contenido-encuadrado">
         <section id="bienvenida" className="text-center my-4">
           {/* Título con color fijo: no cambia con el tema claro/oscuro */}
