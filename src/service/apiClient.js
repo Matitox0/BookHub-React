@@ -6,6 +6,11 @@
 
 const DEFAULT_API_URL = 'http://localhost:8080/api/v1';
 
+// Render (plan free) duerme el backend por inactividad y el primer request
+// puede tardar más de un minuto en despertarlo. Sin timeout, `fetch` queda
+// pendiente y la interfaz se ve "colgada" para siempre.
+const DEFAULT_TIMEOUT_MS = 120000;
+
 const resolverApiUrl = () => {
   if (
     typeof window !== 'undefined' &&
@@ -40,6 +45,34 @@ export class ApiError extends Error {
     this.body = body;
   }
 }
+
+// Ejecuta fetch con un límite de tiempo y traduce los fallos de red a
+// mensajes entendibles para el usuario.
+const fetchConTimeout = async (url, options, timeoutMs) => {
+  const controller =
+    typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+
+  try {
+    return await fetch(url, controller ? { ...options, signal: controller.signal } : options);
+  } catch (error) {
+    if (error?.name === 'AbortError') {
+      throw new ApiError(
+        'El servidor tardó demasiado en responder. Si estaba dormido, espera unos segundos y pulsa "Reintentar".',
+        0
+      );
+    }
+    if (error instanceof TypeError) {
+      throw new ApiError(
+        'No se pudo conectar con el backend. Revisa tu conexión o que el servidor esté en línea.',
+        0
+      );
+    }
+    throw error;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+};
 
 export const getToken = () => sessionStorage.getItem(TOKEN_KEY);
 export const getRefreshToken = () => sessionStorage.getItem(REFRESH_KEY);
@@ -91,11 +124,15 @@ const renovarToken = async () => {
 
   if (!refreshPromise) {
     refreshPromise = (async () => {
-      const respuesta = await fetch(`${API_URL}/auth/refresh`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refreshToken })
-      });
+      const respuesta = await fetchConTimeout(
+        `${API_URL}/auth/refresh`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refreshToken })
+        },
+        DEFAULT_TIMEOUT_MS
+      );
 
       const datos = await respuesta.json().catch(() => null);
 
@@ -124,6 +161,7 @@ export const apiRequest = async (path, options = {}) => {
     body,
     auth = true,
     reintentar = true,
+    timeoutMs = DEFAULT_TIMEOUT_MS,
     headers: extraHeaders = {}
   } = options;
 
@@ -137,11 +175,15 @@ export const apiRequest = async (path, options = {}) => {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const respuesta = await fetch(`${API_URL}${path}`, {
-    method,
-    headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined
-  });
+  const respuesta = await fetchConTimeout(
+    `${API_URL}${path}`,
+    {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined
+    },
+    timeoutMs
+  );
 
   // Si el access token expiró, se renueva una vez y se repite la petición.
   if (respuesta.status === 401 && auth && reintentar && getRefreshToken()) {

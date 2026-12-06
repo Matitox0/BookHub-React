@@ -20,7 +20,8 @@ PostgreSQL (Neon)
 - Prefijo API: `/api/v1`
 - Swagger UI: `/swagger-ui/index.html`
 - OpenAPI: `/v3/api-docs`
-- Frontend esperado: `https://book-hub-react.vercel.app`
+- Frontend esperado: `https://book-hub-react-proyectos-fa0d.vercel.app`
+  (`https://book-hub-react.vercel.app` es un despliegue antiguo y **no** está permitido por CORS)
 
 El log de Render compartido el 30-11-2026 muestra el backend activo, Tomcat escuchando en el puerto asignado por Render (`10000`) y una conexión PostgreSQL exitosa a Neon. Esto verifica el arranque backend y la conexión DB en ese momento; no sustituye una prueba del frontend desplegado.
 

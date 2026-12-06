@@ -24,6 +24,7 @@ export default function App() {
   const [libros, setLibros] = useState([]);
   const [categorias, setCategorias] = useState([]);
   const [cargando, setCargando] = useState(true);
+  const [esperaProlongada, setEsperaProlongada] = useState(false);
   const [errorCatalogo, setErrorCatalogo] = useState('');
 
   // Persistencia de carrito
@@ -35,6 +36,7 @@ export default function App() {
   const esVendedorSesion = usuarioLogueado?.rol === 'vendedor';
 
   const recargarCatalogo = useCallback(async () => {
+    setEsperaProlongada(false);
     try {
       const [librosApi, categoriasApi] = await Promise.all([
         listarLibros(),
@@ -62,6 +64,14 @@ export default function App() {
       activo = false;
     };
   }, [recargarCatalogo]);
+
+  // El backend de Render (plan gratuito) se suspende por inactividad. Si la
+  // carga se alarga, avisamos al usuario en vez de dejar el mensaje solo.
+  useEffect(() => {
+    if (!cargando) return undefined;
+    const temporizador = setTimeout(() => setEsperaProlongada(true), 6000);
+    return () => clearTimeout(temporizador);
+  }, [cargando]);
 
   useEffect(() => {
     let activo = true;
@@ -120,6 +130,12 @@ export default function App() {
       {cargando && (
         <div className="alert alert-info m-3 mb-0" role="status">
           Cargando catálogo desde el backend...
+          {esperaProlongada && (
+            <small className="d-block mt-1">
+              El servidor gratuito de Render puede tardar hasta un minuto en despertar
+              después de un periodo de inactividad. Esto solo ocurre en la primera carga.
+            </small>
+          )}
         </div>
       )}
       {errorCatalogo && (
